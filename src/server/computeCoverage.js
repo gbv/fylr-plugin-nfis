@@ -12,8 +12,13 @@ function computeCoverage(objectFeatures, conceptFeature) {
 function computeIntersectionArea(objectFeatures, conceptFeature) {
     return objectFeatures.reduce((result, objectFeature) => {
         const featureCollection = turf.featureCollection([objectFeature, conceptFeature]);
-        const intersectionFeature = turf.intersect(featureCollection);
-        if (intersectionFeature) result += turf.area(intersectionFeature);
+        if (turf.booleanWithin(objectFeature, conceptFeature)) {
+            result += turf.area(objectFeature);
+        } else {
+            const intersectionFeature = turf.intersect(featureCollection);
+            if (intersectionFeature) result += turf.area(intersectionFeature);
+        }
+
         return result;
     }, 0);
 }
