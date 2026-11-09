@@ -120,8 +120,11 @@ async function getObjectGeometries(geometryIds) {
 }
 
 async function getGeoPluginConfiguration() {
-    const url = 'http://fylr.localhost:8082/inspect/config';
-    const headers = { 'Accept': 'application/json' };
+    const url = info.external_url + '/inspect/config';
+    const headers = {
+        Accept: 'application/json',
+        Authorization: 'Bearer ' + info.plugin_user_access_token
+    };
 
     const configuration = await (await fetch(url, { headers })).json();
     return configuration.BaseConfigList.find(section => section.Name === 'nfisGeoservices').Values;

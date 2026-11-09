@@ -13,9 +13,12 @@ plugin:
 base_config:
   - name: create_findspots
     parameters:
+      root_user:
+        type: user
+        position: 0
       wfs_url:
         type: text
-        position: 0
+        position: 1
 
 callbacks:
   db_pre_save:
@@ -24,6 +27,8 @@ callbacks:
         callback: createFindspots
     callbacks:
       createFindspots:
+        plugin_user:
+          base_config: "create_findspots.root_user"
         exec:
           service: "node"
           commands:
