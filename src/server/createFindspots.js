@@ -17,7 +17,11 @@ process.stdin.on('end', async () => {
     const changedObjects = [];
 
     for (let object of data.objects) {
-        if (await processObject(object)) changedObjects.push(object);
+        try {
+            if (await processObject(object)) changedObjects.push(object);
+        } catch (err) {
+            throwErrorToFrontend('Beim Speichern des Objekts ist ein Fehler aufgetreten: ' + JSON.stringify(err));
+        }
     }
 
     console.log(JSON.stringify({ objects: changedObjects }));
