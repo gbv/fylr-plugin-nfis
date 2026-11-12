@@ -35,6 +35,23 @@ process.stdin.on('end', async () => {
 async function processObject(object) {
     if (object._objecttype !== 'item' || object._uuid || hasTitle(object) || !isInArchaeologyPool(object)) return false;
 
+    return hasLinkedAreas(object)
+        ? createTitle(object)
+        : createAreas(object);
+}
+
+async function createTitle(object) {
+    const areaLinks = object.item['_reverse_nested:flaeche__objekt:lk_objekt'];
+
+    for (let areaLink of areaLinks) {
+        const area = await fetchObject('flaeche', 'flaeche__all_fields', areaLink.lk_flaeche.flaeche._id);
+        await addTitle(object, area);
+    }
+
+    return true;
+}
+
+async function createAreas(object) {
     const objectGeometryIds = getGeometryIds(object);
     const objectGeometries = await getObjectGeometries(objectGeometryIds);
     if (!objectGeometries?.length) {
