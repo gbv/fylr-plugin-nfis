@@ -38,11 +38,11 @@ async function processObject(object) {
     const linkedFindspotAreas = await getLinkedFindspotAreas(object);
 
     return linkedFindspotAreas?.length
-        ? createTitle(object, linkedFindspotAreas)
+        ? createTitles(object, linkedFindspotAreas)
         : createAreas(object);
 }
 
-async function createTitle(object, linkedFindspotAreas) {
+async function createTitles(object, linkedFindspotAreas) {
     for (let area of linkedFindspotAreas) {
         await addTitle(object, area);
     }
