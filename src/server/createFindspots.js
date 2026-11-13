@@ -35,16 +35,15 @@ process.stdin.on('end', async () => {
 async function processObject(object) {
     if (object._objecttype !== 'item' || object._uuid || hasTitle(object) || !isInArchaeologyPool(object)) return false;
 
-    return hasLinkedAreas(object)
-        ? createTitle(object)
+    const linkedFindspotAreas = await getLinkedFindspotAreas(object);
+
+    return linkedFindspotAreas?.length
+        ? createTitle(object, linkedFindspotAreas)
         : createAreas(object);
 }
 
-async function createTitle(object) {
-    const areaLinks = object.item['_reverse_nested:flaeche__objekt:lk_objekt'];
-
-    for (let areaLink of areaLinks) {
-        const area = await fetchObject('flaeche', 'flaeche__all_fields', areaLink.lk_flaeche.flaeche._id);
+async function createTitle(object, linkedFindspotAreas) {
+    for (let area of linkedFindspotAreas) {
         await addTitle(object, area);
     }
 
@@ -248,6 +247,21 @@ function linkArea(object, area) {
 
 function hasLinkedAreas(object) {
     return object.item['_reverse_nested:flaeche__objekt:lk_objekt']?.length > 0;
+}
+
+async function getLinkedFindspotAreas(object) {
+    const areaLinks = object.item['_reverse_nested:flaeche__objekt:lk_objekt'] ?? [];
+    const result = [];
+
+    for (let areaLink of areaLinks) {
+        const area = await fetchObject('flaeche', 'flaeche__all_fields', areaLink.lk_flaeche.flaeche._id);
+        if (area.flaeche.lk_dante_art?.conceptURI === 'http://uri.gbv.de/terminology/nld_area_type/1d59bd25-81ea-4e17-b786-7677c595ab1c'
+                && area.flaeche['_nested:flaeche__fundstellennummer']?.length) {
+            result.push(area);
+        }
+    }
+
+    return result;
 }
 
 async function addTitle(object, area) {
