@@ -344,10 +344,30 @@ async function createArea(pool, districtConcept, typeConcept) {
 }
 
 function getConceptEntry(danteConcept) {
+    const germanLabel = danteConcept.prefLabel.de ?? danteConcept.prefLabel.zxx;
+    const englishLabel = danteConcept.prefLabel.en;
+
     return {
         conceptURI: danteConcept.uri,
-        conceptName: danteConcept.prefLabel.de ?? danteConcept.prefLabel.zxx
-    };
+        conceptName: germanLabel,
+        facetTerm: {
+            'de-DE': germanLabel + '@$' + danteConcept.uri,
+            'en-US': (englishLabel ?? germanLabel) + '@$' + danteConcept.uri
+        },
+        _fulltext: {
+            l10ntext: {
+                'de-DE': danteConcept.uri + ' ' + germanLabel,
+                'en-US': danteConcept.uri + ' ' + (englishLabel ?? ''),
+            },
+            text: danteConcept.uri + ' ' + germanLabel
+        },
+        _standard: {
+            l10ntext: {
+                'de-DE': germanLabel,
+                'en-US': englishLabel ?? germanLabel
+            }
+        }
+    }
 }
 
 async function fetchObject(objectType, mask, id) {
